@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>滑轮刚体转动问题 - 互动解答</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .problem {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .step {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            transition: all 0.3s ease;
+        }
+        .step:hover {
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+        }
+        .step-title {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .step-number {
+            background-color: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .step-content {
+            padding: 10px 0;
+        }
+        .formula {
+            font-family: 'Cambria Math', serif;
+            font-size: 18px;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-left: 4px solid #3498db;
+            border-radius: 4px;
+        }
+        .blank {
+            display: inline-block;
+            width: 80px;
+            border-bottom: 2px dashed #3498db;
+            text-align: center;
+            margin: 0 5px;
+            padding: 0 5px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        .calculation-area {
+            background-color: #f0f7ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        label {
+            display: inline-block;
+            width: 150px;
+            font-weight: bold;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+        .visualization {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .pulley-system {
+            position: relative;
+            width: 300px;
+            height: 350px;
+        }
+        .pulley {
+            position: absolute;
+            left: 50%;
+            top: 50px;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            border: 5px solid #333;
+            border-radius: 50%;
+            background-color: #ddd;
+        }
+        .pulley-center {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background-color: #333;
+            border-radius: 50%;
+        }
+        .rope {
+            position: absolute;
+            left: 50%;
+            top: 50px;
+            transform: translateX(-50%);
+            width: 5px;
+            height: 200px;
+            background-color: #8B4513;
+        }
+        .mass {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background-color: #3498db;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+        .mass1 {
+            top: 150px;
+            background-color: #e74c3c;
+        }
+        .mass2 {
+            top: 250px;
+            background-color: #2ecc71;
+        }
+        .arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+        }
+        .arrow-down {
+            border-top: 15px solid #e74c3c;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .arrow-up {
+            border-bottom: 15px solid #2ecc71;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .variables-panel {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .variables-panel h3 {
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+        .variable {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+        .variable-symbol {
+            font-weight: bold;
+            width: 30px;
+            display: inline-block;
+        }
+        .explanation {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+            margin-left: 10px;
+        }
+        .hint {
+            background: #fff9e6;
+            border-left: 4px solid #f39c12;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .check-button {
+            background: #2ecc71;
+        }
+        .check-button:hover {
+            background: #27ae60;
+        }
+        .correct {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .incorrect {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>滑轮刚体转动问题</h1>
+            <p class="subtitle">互动解答 - 通过填空完成解题过程</p>
+        </header>
+        
+        <div class="content">
+            <div class="left-column">
+                <div class="card">
+                    <h2>题目</h2>
+                    <div class="problem">
+                        <p>一个质量为 <span class="blank" id="M-value">M</span>、半径为 <span class="blank" id="R-value">R</span> 的均匀圆柱形滑轮，可绕其中心轴自由转动。一根轻质不可伸长的绳子绕过滑轮，一端悬挂质量为 <span class="blank" id="m1-value">m₁</span> 的物体，另一端悬挂质量为 <span class="blank" id="m2-value">m₂</span> 的物体 (m₁ > m₂)。假设绳子与滑轮之间无滑动，求系统的加速度和绳子的张力。</p>
+                    </div>
+                    
+                    <div class="visualization">
+                        <div class="pulley-system">
+                            <div class="pulley">
+                                <div class="pulley-center"></div>
+                            </div>
+                            <div class="rope"></div>
+                            <div class="mass mass1">
+                                m₁
+                                <div class="arrow arrow-down"></div>
+                            </div>
+                            <div class="mass mass2">
+                                m₂
+                                <div class="arrow arrow-up"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="variables-panel">
+                        <h3>物理量说明</h3>
+                        <div class="variable">
+                            <span class="variable-symbol">M</span> - 滑轮质量 <span class="explanation">(kg)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">R</span> - 滑轮半径 <span class="explanation">(m)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">m₁</span> - 物体1质量 <span class="explanation">(kg)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">m₂</span> - 物体2质量 <span class="explanation">(kg)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">g</span> - 重力加速度 <span class="explanation">(9.8 m/s²)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">a</span> - 系统加速度 <span class="explanation">(m/s²)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">T</span> - 绳子张力 <span class="explanation">(N)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">I</span> - 转动惯量 <span class="explanation">(对于圆柱滑轮 I = ½MR²)</span>
+                        </div>
+                        <div class="variable">
+                            <span class="variable-symbol">α</span> - 角加速度 <span class="explanation">(rad/s²)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>参数设置</h2>
+                    <div class="calculation-area">
+                        <p>设置参数值进行计算：</p>
+                        <div class="input-group">
+                            <label for="m1">物体1质量 m₁ (kg):</label>
+                            <input type="number" id="m1" value="5" min="0.1" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="m2">物体2质量 m₂ (kg):</label>
+                            <input type="number" id="m2" value="3" min="0.1" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="M">滑轮质量 M (kg):</label>
+                            <input type="number" id="M" value="2" min="0" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="R">滑轮半径 R (m):</label>
+                            <input type="number" id="R" value="0.2" min="0.01" step="0.01">
+                        </div>
+                        <button id="calculate">计算</button>
+                        <button id="reset">重置填空</button>
+                        
+                        <div class="result" id="result">
+                            结果将显示在这里
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-column">
+                <div class="card">
+                    <h2>解题步骤</h2>
+                    
+                    <div class="step">
+                        <div class="step-title">
+                            <div class="step-number">1</div>
+                            <h3>受力分析</h3>
+                        </div>
+                        <div class="step-content">
+                            <p>对系统进行受力分析：</p>
+                            <ul>
+                                <li>物体m₁：受到重力 <span class="blank" id="force-m1">m₁g</span> 向下，绳子张力 <span class="blank" id="tension-m1">T</span> 向上</li>
+                                <li>物体m₂：受到重力 <span class="blank" id="force-m2">m₂g</span> 向下，绳子张力 <span class="blank" id="tension-m2">T</span> 向上</li>
+                                <li>滑轮：受到绳子张力T产生的力矩作用</li>
+                            </ul>
+                            <p>由于m₁>m₂，系统将按顺时针方向转动，m₁下降，m₂上升。</p>
+                            <button class="check-button" onclick="checkStep1()">检查第一步</button>
+                            <div id="step1-feedback"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-title">
+                            <div class="step-number">2</div>
+                            <h3>列公式</h3>
+                        </div>
+                        <div class="step-content">
+                            <p>根据牛顿第二定律和转动定律：</p>
+                            <div class="formula">
+                                对m₁：<span class="blank" id="eq-m1">m₁g - T = m₁a</span>
+                            </div>
+                            <div class="formula">
+                                对m₂：<span class="blank" id="eq-m2">T - m₂g = m₂a</span>
+                            </div>
+                            <div class="formula">
+                                对滑轮：<span class="blank" id="eq-pulley">TR = Iα</span>
+                            </div>
+                            <p>其中：</p>
+                            <ul>
+                                <li>a是物体的加速度</li>
+                                <li>T是绳子的张力</li>
+                                <li>I是滑轮的转动惯量，对于均匀圆柱形滑轮，<span class="blank" id="moment-of-inertia">I = ½MR²</span></li>
+                                <li>α是滑轮的角加速度</li>
+                            </ul>
+                            <p>由于绳子与滑轮之间无滑动，线加速度与角加速度的关系为：</p>
+                            <div class="formula">
+                                <span class="blank" id="angular-relation">a = Rα</span>
+                            </div>
+                            <p>将上述公式联立，可以解得：</p>
+                            <div class="formula">
+                                a = <span class="blank" id="acceleration-formula">(m₁ - m₂)g / (m₁ + m₂ + ½M)</span>
+                            </div>
+                            <div class="formula">
+                                T = <span class="blank" id="tension-formula">m₁g - m₁a</span> = m₁g - m₁(m₁ - m₂)g / (m₁ + m₂ + ½M)
+                            </div>
+                            <button class="check-button" onclick="checkStep2()">检查第二步</button>
+                            <div id="step2-feedback"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-title">
+                            <div class="step-number">3</div>
+                            <h3>带入求解</h3>
+                        </div>
+                        <div class="step-content">
+                            <div class="calculation-area">
+                                <p>使用上方设置的参数进行计算：</p>
+                                <div class="formula">
+                                    a = (m₁ - m₂)g / (m₁ + m₂ + ½M)
+                                </div>
+                                <div class="formula">
+                                    a = (<span id="m1-display">5</span> - <span id="m2-display">3</span>) × 9.8 / (<span id="m1-denom">5</span> + <span id="m2-denom">3</span> + ½ × <span id="M-denom">2</span>)
+                                </div>
+                                <div class="formula">
+                                    a = <span id="a-calculation">2 × 9.8 / (5 + 3 + 1)</span> = <span id="a-result">2.18</span> m/s²
+                                </div>
+                                <div class="formula">
+                                    T = m₁g - m₁a = <span id="m1-tension">5</span> × 9.8 - <span id="m1-tension2">5</span> × <span id="a-tension">2.18</span>
+                                </div>
+                                <div class="formula">
+                                    T = <span id="T-calculation">49 - 10.9</span> = <span id="T-result">38.1</span> N
+                                </div>
+                                <div class="hint">
+                                    提示：你可以更改左侧的参数值，然后点击"计算"按钮更新结果。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 更新参数显示
+        function updateParameterDisplays() {
+            const m1 = document.getElementById('m1').value;
+            const m2 = document.getElementById('m2').value;
+            const M = document.getElementById('M').value;
+            const R = document.getElementById('R').value;
+            
+            document.getElementById('m1-value').textContent = m1;
+            document.getElementById('m2-value').textContent = m2;
+            document.getElementById('M-value').textContent = M;
+            document.getElementById('R-value').textContent = R;
+            
+            document.getElementById('m1-display').textContent = m1;
+            document.getElementById('m2-display').textContent = m2;
+            document.getElementById('M-denom').textContent = M;
+            document.getElementById('m1-denom').textContent = m1;
+            document.getElementById('m2-denom').textContent = m2;
+            document.getElementById('m1-tension').textContent = m1;
+            document.getElementById('m1-tension2').textContent = m1;
+        }
+        
+        // 计算功能
+        document.getElementById('calculate').addEventListener('click', () => {
+            // 获取输入值
+            const m1 = parseFloat(document.getElementById('m1').value);
+            const m2 = parseFloat(document.getElementById('m2').value);
+            const M = parseFloat(document.getElementById('M').value);
+            const R = parseFloat(document.getElementById('R').value);
+            const g = 9.8; // 重力加速度
+
+            // 验证输入
+            if (isNaN(m1) || isNaN(m2) || isNaN(M) || isNaN(R) || 
+                m1 <= 0 || m2 <= 0 || M < 0 || R <= 0) {
+                alert("请输入有效的正数值！");
+                return;
+            }
+
+            if (m1 <= m2) {
+                alert("请注意：m₁ 应大于 m₂，否则系统不会按预期运动！");
+            }
+
+            // 更新参数显示
+            updateParameterDisplays();
+
+            // 计算加速度和张力
+            const denominator = m1 + m2 + 0.5 * M;
+            const a = (m1 - m2) * g / denominator;
+            const T = m1 * (g - a);
+
+            // 显示结果
+            document.getElementById('result').innerHTML = `
+                <p>系统加速度: a = ${a.toFixed(2)} m/s²</p>
+                <p>绳子张力: T = ${T.toFixed(2)} N</p>
+            `;
+            
+            // 更新计算过程
+            document.getElementById('a-calculation').textContent = 
+                `${(m1 - m2).toFixed(1)} × 9.8 / (${m1} + ${m2} + ½ × ${M})`;
+            document.getElementById('a-result').textContent = a.toFixed(2);
+            document.getElementById('a-tension').textContent = a.toFixed(2);
+            document.getElementById('T-calculation').textContent = 
+                `${(m1 * g).toFixed(1)} - ${(m1 * a).toFixed(1)}`;
+            document.getElementById('T-result').textContent = T.toFixed(1);
+
+            // 更新可视化
+            updateVisualization(m1, m2, a);
+        });
+
+        // 重置填空
+        document.getElementById('reset').addEventListener('click', () => {
+            // 清空所有填空
+            const blanks = document.querySelectorAll('.blank');
+            blanks.forEach(blank => {
+                blank.textContent = '';
+            });
+            
+            // 重置反馈
+            document.getElementById('step1-feedback').innerHTML = '';
+            document.getElementById('step2-feedback').innerHTML = '';
+        });
+
+        // 更新可视化
+        function updateVisualization(m1, m2, a) {
+            const mass1 = document.querySelector('.mass1');
+            const mass2 = document.querySelector('.mass2');
+            
+            // 根据质量比例调整方块大小（视觉提示）
+            const baseSize = 60;
+            const maxSize = 80;
+            const minSize = 40;
+            
+            const size1 = Math.min(maxSize, Math.max(minSize, baseSize + (m1 - 5) * 2));
+            const size2 = Math.min(maxSize, Math.max(minSize, baseSize + (m2 - 3) * 2));
+            
+            mass1.style.width = `${size1}px`;
+            mass1.style.height = `${size1}px`;
+            mass2.style.width = `${size2}px`;
+            mass2.style.height = `${size2}px`;
+            
+            // 更新质量标签
+            mass1.innerHTML = `m₁=${m1}kg<div class="arrow arrow-down"></div>`;
+            mass2.innerHTML = `m₂=${m2}kg<div class="arrow arrow-up"></div>`;
+        }
+
+        // 检查第一步答案
+        function checkStep1() {
+            const forceM1 = document.getElementById('force-m1').textContent.trim();
+            const tensionM1 = document.getElementById('tension-m1').textContent.trim();
+            const forceM2 = document.getElementById('force-m2').textContent.trim();
+            const tensionM2 = document.getElementById('tension-m2').textContent.trim();
+            
+            let correct = true;
+            let feedback = '';
+            
+            if (forceM1 !== 'm₁g') {
+                correct = false;
+                feedback += '<p class="incorrect">物体m₁的重力应为 m₁g</p>';
+            } else {
+                feedback += '<p class="correct">物体m₁的重力正确</p>';
+            }
+            
+            if (tensionM1 !== 'T') {
+                correct = false;
+                feedback += '<p class="incorrect">物体m₁的绳子张力应为 T</p>';
+            } else {
+                feedback += '<p class="correct">物体m₁的绳子张力正确</p>';
+            }
+            
+            if (forceM2 !== 'm₂g') {
+                correct = false;
+                feedback += '<p class="incorrect">物体m₂的重力应为 m₂g</p>';
+            } else {
+                feedback += '<p class="correct">物体m₂的重力正确</p>';
+            }
+            
+            if (tensionM2 !== 'T') {
+                correct = false;
+                feedback += '<p class="incorrect">物体m₂的绳子张力应为 T</p>';
+            } else {
+                feedback += '<p class="correct">物体m₂的绳子张力正确</p>';
+            }
+            
+            if (correct) {
+                feedback = '<p class="correct">恭喜！第一步受力分析完全正确！</p>' + feedback;
+            }
+            
+            document.getElementById('step1-feedback').innerHTML = feedback;
+        }
+
+        // 检查第二步答案
+        function checkStep2() {
+            const eqM1 = document.getElementById('eq-m1').textContent.trim();
+            const eqM2 = document.getElementById('eq-m2').textContent.trim();
+            const eqPulley = document.getElementById('eq-pulley').textContent.trim();
+            const momentOfInertia = document.getElementById('moment-of-inertia').textContent.trim();
+            const angularRelation = document.getElementById('angular-relation').textContent.trim();
+            const accelerationFormula = document.getElementById('acceleration-formula').textContent.trim();
+            const tensionFormula = document.getElementById('tension-formula').textContent.trim();
+            
+            let correct = true;
+            let feedback = '';
+            
+            if (eqM1 !== 'm₁g - T = m₁a') {
+                correct = false;
+                feedback += '<p class="incorrect">物体m₁的运动方程应为: m₁g - T = m₁a</p>';
+            } else {
+                feedback += '<p class="correct">物体m₁的运动方程正确</p>';
+            }
+            
+            if (eqM2 !== 'T - m₂g = m₂a') {
+                correct = false;
+                feedback += '<p class="incorrect">物体m₂的运动方程应为: T - m₂g = m₂a</p>';
+            } else {
+                feedback += '<p class="correct">物体m₂的运动方程正确</p>';
+            }
+            
+            if (eqPulley !== 'TR = Iα') {
+                correct = false;
+                feedback += '<p class="incorrect">滑轮的转动方程应为: TR = Iα</p>';
+            } else {
+                feedback += '<p class="correct">滑轮的转动方程正确</p>';
+            }
+            
+            if (momentOfInertia !== 'I = ½MR²') {
+                correct = false;
+                feedback += '<p class="incorrect">滑轮的转动惯量应为: I = ½MR²</p>';
+            } else {
+                feedback += '<p class="correct">滑轮的转动惯量正确</p>';
+            }
+            
+            if (angularRelation !== 'a = Rα') {
+                correct = false;
+                feedback += '<p class="incorrect">线加速度与角加速度的关系应为: a = Rα</p>';
+            } else {
+                feedback += '<p class="correct">线加速度与角加速度的关系正确</p>';
+            }
+            
+            if (accelerationFormula !== '(m₁ - m₂)g / (m₁ + m₂ + ½M)') {
+                correct = false;
+                feedback += '<p class="incorrect">加速度公式应为: (m₁ - m₂)g / (m₁ + m₂ + ½M)</p>';
+            } else {
+                feedback += '<p class="correct">加速度公式正确</p>';
+            }
+            
+            if (tensionFormula !== 'm₁g - m₁a') {
+                correct = false;
+                feedback += '<p class="incorrect">张力公式应为: m₁g - m₁a</p>';
+            } else {
+                feedback += '<p class="correct">张力公式正确</p>';
+            }
+            
+            if (correct) {
+                feedback = '<p class="correct">恭喜！第二步公式推导完全正确！</p>' + feedback;
+            }
+            
+            document.getElementById('step2-feedback').innerHTML = feedback;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateParameterDisplays();
+            
+            // 使所有填空可编辑
+            const blanks = document.querySelectorAll('.blank');
+            blanks.forEach(blank => {
+                blank.setAttribute('contenteditable', 'true');
+            });
+        });
+    </script>
+</body>
+</html>
